@@ -2,17 +2,17 @@
 
 ## Current state
 
-- **Milestone:** M0 (spikes), not started
-- **In progress:** nothing
-- **Branch:** `main`
-- **Next action:** install Blood and record `blood --version` (first task of M0)
-- **Blocked:** nothing
+- **Milestone:** M0 (spikes), in progress
+- **In progress:** Create the package, `harness/data.lock` and a script that records run manifests
+- **Branch:** `feat/m0-package`; tested code at `69ff7bd`
+- **Next action:** Obtain human approval for any `harness/data.lock` entries and guidance for the LeakSanitizer/ptrace failure, then finish this task and run `blood test --release --asan`.
+- **Blocked:** `harness/data.lock` is human-owned and unchanged. Installed Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)` differs from `/tmp/blood-repo` HEAD `cb6dcb35d0d8f90a17de05447b9d9f228db5cdb6`; the installed compiler wins. `blood test --release --asan` did not execute tests because LeakSanitizer reported a ptrace error (`/tmp/panforge-m0-release-asan.txt`).
 
 ## Milestones
 
 | Milestone              | Status      | Closed on | Evidence |
 | ---------------------- | ----------- | --------- | -------- |
-| M0 Spikes              | Not started |           |          |
+| M0 Spikes              | In progress |           |          |
 | M1 Parsers             | Not started |           |          |
 | M2 Index               | Not started |           |          |
 | M3 Small variants      | Not started |           |          |
@@ -26,6 +26,13 @@ Only the human moves a milestone from "Waiting for review" to "Done".
 ## Session log
 
 Add the newest entry at the top. Never delete entries.
+
+### 2026-12-26, session 1
+- Done: Read the project guidance and Blood skill; created the Blood package, manifest JSON Lines writer, tests and CLI command.
+- Branches and commits: `feat/m0-package` from `main`; `0a52f00`, `292ab8`, `69ff7bd`.
+- Evidence (commands, result files): `blood --json check` -> `ok:true` (`/tmp/panforge-m0-check.json`); `blood test` -> `passed=3 failed=0` (`/tmp/panforge-m0-test.txt`); synthetic `blood run panforge.main -- manifest ...` -> status 0 and one JSON line; bad arguments -> status 2.
+- Failed or abandoned, and why: the first manifest edit used removed `let mut` syntax; changed to `let` and reran both checks successfully. Blood was not installed or upgraded. Release/ASan testing was abandoned after LeakSanitizer reported `LeakSanitizer does not work under ptrace`; no ASan result is claimed.
+- Next action: Human approval for any `harness/data.lock` entries and guidance for the LeakSanitizer/ptrace failure; then finish the M0 task and run release/ASan tests.
 
 <!--
 ### YYYY-MM-DD, session N

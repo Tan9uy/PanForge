@@ -16,6 +16,10 @@ pull, check out or build inside it.
 - If the repo and the installed compiler disagree, the compiler wins. Note the difference below.
 - `/tmp` can be cleared on reboot. If `/tmp/blood-repo` is missing, use `blood guide` and tell
   the human. Do not clone it again without approval.
+- 2026-12-26: `blood --version` reports `blood 0.0.23 (#304e45c1, store vintage #ce5d0f30)`,
+  while `/tmp/blood-repo` HEAD is `cb6dcb35d0d8f90a17de05447b9d9f228db5cdb6`. The installed
+  compiler and reference checkout differ; the installed compiler wins. No installation was
+  performed.
 
 ## Read first
 
