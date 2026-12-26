@@ -2,16 +2,33 @@
 
 Blood is early pre-alpha. Trust the compiler and its own guides over memory or training data.
 
-## Version
-- Start from commit `410cc3c1af0932a24b1c459c78ec245103f4893b` of
-  https://github.com/anomalyco/blood (not other projects with the same name).
-- Upgrading is a separate change that needs approval.
+## Installed toolchain
+
+Blood is already installed on this system. **Do not install, reinstall or upgrade it.**
+If the `blood` command is missing or broken, stop and tell the human.
+
+The Blood repository is at `/tmp/blood-repo`. Treat it as read-only reference: do not edit,
+pull, check out or build inside it.
+
+- The installed compiler is the pinned version. Record `blood --version` and
+  `git -C /tmp/blood-repo rev-parse HEAD` in `PROGRESS.md`.
+- At each session start, compare both with the recorded values. If either changed, stop and ask.
+- If the repo and the installed compiler disagree, the compiler wins. Note the difference below.
+- `/tmp` can be cleared on reboot. If `/tmp/blood-repo` is missing, use `blood guide` and tell
+  the human. Do not clone it again without approval.
 
 ## Read first
-`skills/blood/SKILL.md` in the Blood repo, then `blood guide <topic>`:
-language, ownership, effects, concurrency, testing, ffi.
+
+1. `/tmp/blood-repo/skills/blood/SKILL.md`, before writing any Blood code.
+2. As needed, in `/tmp/blood-repo/skills/blood/references/`: `language.md`, `errors.md`, `traps.md`.
+3. `/tmp/blood-repo/docs/style.md` for style and naming.
+4. `blood guide <topic>`: language, ownership, effects, concurrency, testing, ffi.
+
+`/tmp/blood-repo/AGENTS.md` is written for people developing Blood itself. Use it to find
+documentation; its workflow and PR rules do not apply to PanForge. Our `AGENTS.md` wins.
 
 ## Rules
+
 - No imports: use full `std` paths. No `dyn`: use enums or generics.
 - Declare capabilities (`needs { std.sys.Fs, std.mem.Arena, std.tasks.Tasks }`);
   test with `std.sys.MemFs`.
@@ -22,6 +39,7 @@ language, ownership, effects, concurrency, testing, ffi.
   No public memory-mapping call turned up in a search of `std`.
 
 ## Commands
+
     blood --json check
     blood test
     blood test --release --asan
@@ -29,4 +47,5 @@ language, ownership, effects, concurrency, testing, ffi.
     blood profile ENTRY --save TAG     (later: --compare TAG)
 
 ## Learned traps
+
 Add one entry per verified problem: date, symptom, minimal example, workaround, compiler version.

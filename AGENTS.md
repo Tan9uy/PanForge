@@ -5,6 +5,9 @@ variant on the pangenome graph and uses linear coordinates only as an output vie
 
 ## Start of every session
 
+Blood is already installed: never install or upgrade it. Its skill and references are in
+`/tmp/blood-repo` (read-only). See `docs/BLOOD.md`.
+
 1. Read `PROGRESS.md` (where we are, what is next, what is blocked).
 2. Read the current milestone in `docs/MILESTONES.md`.
 3. Read the parts of `docs/DESIGN.md` and `docs/BLOOD.md` that the task touches.
@@ -36,7 +39,7 @@ Write it so that an agent with no memory of this session can continue.
 
 - Changing `harness/thresholds.yaml`, `harness/data.lock`, truth data or acceptance criteria.
 - Removing, skipping or weakening a test.
-- Upgrading the Blood compiler, adding FFI or any dependency.
+- Changing the Blood toolchain, adding FFI or any dependency.
 - Changing the `.pfi` index format after M2.
 - Changing scope or the design in `docs/DESIGN.md`.
 
