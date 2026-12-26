@@ -5,7 +5,7 @@
 - **Milestone:** M0 (spikes), in progress
 - **In progress:** M0 tabix-compatible output task ticked; next unticked M0 task is checking `vg` allele-walk output
 - **Branch:** `feat/m0-package`; tested code at `4e93006`; checkpoint docs at `fd882dc`
-- **Next action:** Review the corrected download scripts and choose a repo-local data destination before any real fetch; no real data was downloaded. The next unticked M0 task needs `vg`, which is not installed.
+- **Next action:** Human review of commit `2e00d66` and external tabix validation; the existing public BGZF fixture passed isolated read/write smoke tests. The next unticked M0 task needs `vg`, which is not installed.
 - **Blocked:** M0 remains in progress; repo-wide Blood loading is blocked by the untracked `data -> /mnt/windows-data/PanForge` symlink, so validation used an isolated source-only copy under `/tmp`. `tabix` and `bgzip` are not installed; external tabix compatibility is not measured. Human-owned `harness/data.lock` has uncommitted edits and was not changed; the download scripts are untracked.
 
 ## Milestones
@@ -42,6 +42,14 @@ Only the human moves a milestone from "Waiting for review" to "Done".
 ## Session log
 
 Add the newest entry at the top. Never delete entries.
+
+### 2026-12-26, session 14
+- Committed the script corrections as `2e00d66` (`fix(scripts): correct fixture download and lock generation`). Staged only `PROGRESS.md`, `scripts/fetch_test_data.sh`, and `scripts/update_data_lock.sh`; left the human-owned `harness/data.lock` and `data` symlink untouched.
+- Used the existing public `/mnt/windows-data/PanForge/biosamples/test.vcf.bgz` in isolated `/tmp/panforge-m0-real-fixture.4TwsLy`; temporary host-filesystem tests exercised `bgzf_stats` and a `bgzf_write` round-trip without printing genomic contents.
+- Evidence: `blood --json check` -> `ok:true` (`/tmp/panforge-m0-real-fixture.4TwsLy/check-final-2.txt`); focused real-fixture tests -> `passed=2 failed=0` (`/tmp/panforge-m0-real-fixture.4TwsLy/real-fixture-test-2.txt`); full `blood test` -> `passed=10 failed=0` (`/tmp/panforge-m0-real-fixture.4TwsLy/full-test-final.txt`).
+- Failed or abandoned: the first temporary writer probe treated compressed bytes as raw input (`849 != 1645`); the temporary harness was corrected to decode BGZF first, then passed. No repository test was changed or weakened.
+- Blocked: repo-wide Blood loading remains blocked by the external `data` symlink; external `tabix`/`bgzip` validation was not run, and M0 remains open.
+- Next action: Human review of commit `2e00d66` and external tabix validation; the next unticked M0 task needs `vg`.
 
 ### 2026-12-26, session 13
 - Corrected `scripts/fetch_test_data.sh` and `scripts/update_data_lock.sh`: dry-run no longer creates directories or prints a false repo link; optional-option help matches the implemented HG002 assembly and full-genome FASTA downloads; the real HPRC GFA URL is passed to the lock generator and has a real default fallback.
