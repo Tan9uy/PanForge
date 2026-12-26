@@ -3,6 +3,7 @@ build/
 harness/results/
 *.pfi
 *.gfa
+!tests/fixtures/synthetic.gfa
 *.gfa.gz
 *.gff
 *.gff.gz
