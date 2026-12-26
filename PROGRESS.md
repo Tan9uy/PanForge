@@ -4,9 +4,9 @@
 
 - **Milestone:** M0 (spikes), in progress
 - **In progress:** Stream a 1 GB gzip file with flat memory (next unticked M0 task)
-- **Branch:** `feat/m0-package`; tested code at `fc100c2`; latest commit `fc100c2`
-- **Next action:** After committing the task tick and progress update, continue with the next unticked M0 task: `Stream a 1 GB gzip file with flat memory`.
-- **Blocked:** `harness/data.lock` now has a synthetic entry. The release/ASan check passes outside the sandbox (`/tmp/panforge-m0-release-asan-elevated.txt`). Installed Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)` differs from `/tmp/blood-repo` HEAD `cb6dcb35d0d8f90a17de05447b9d9f228db5cdb6`; the installed compiler wins. No blocker remains for the current task.
+- **Branch:** `feat/m0-package`; tested code at `fc100c2`; latest commit `7117976`
+- **Next action:** Next session: implement the `pf_io` gzip streaming spike with a small synthetic `std.sys.MemFs` test; avoid `std.os.Libc`/FFI unless approved.
+- **Blocked:** No current blocker. `harness/data.lock` is human-owned; its synthetic entry is committed. Installed Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)` differs from `/tmp/blood-repo` HEAD `cb6dcb35d0d8f90a17de05447b9d9f228db5cdb6`; the installed compiler wins.
 
 ## Milestones
 
@@ -23,9 +23,31 @@
 Status values: Not started, In progress, Waiting for review, Done, Blocked.
 Only the human moves a milestone from "Waiting for review" to "Done".
 
+## Next session notes
+
+- Module: `pf_io`; target: stream a gzip file with flat memory.
+- Use `std.sys.Fs.open(path, std.sys.OpenHow.Read)?`, `std.sys.Fs.size(fd)?`,
+  `std.sys.Fs.read_at(fd, at, len, mut into)?`, and `std.sys.Fs.close_quiet(move fd)`.
+- Use `std.compress.gzip.Decoder.new()`, `Decoder.push_bounded(mut d, chunk, max_step_out, mut out)
+  -> (u64, u64)` (returns input bytes taken, output bytes appended), and
+  `Decoder.finish_bounded(mut d, max_step, mut out) -> u64`.
+- Do not use `std.compress.gzip.Reader` or `decompress_fd`: they need `std.os.Libc`
+  (FFI approval required).
+- Streaming loop: drain pending output with an empty chunk before reading more input; clear the
+  output `Vec<u8>` each step; read fixed-size compressed chunks with `read_at`; call
+  `finish_bounded` at EOF.
+- Test with `std.sys.MemFs` and `std.compress.gzip.compress` on a small synthetic payload.
+
 ## Session log
 
 Add the newest entry at the top. Never delete entries.
+
+### 2026-12-26, session 5
+- Done: M0 package/manifest task ticked and committed as `7117976`; read the Blood skill and mapped the streaming APIs. No Blood code for the streaming spike yet.
+- Branches and commits: `feat/m0-package`; tested code at `fc100c2`; latest commit `7117976`.
+- Evidence (commands, result files): check -> `ok:true` (`/tmp/panforge-m0-check-after-lock.json`); test -> `passed=3 failed=0` (`/tmp/panforge-m0-test-after-lock.txt`); release/ASan -> `passed=3 failed=0` (`/tmp/panforge-m0-release-asan-elevated.txt`).
+- Failed or abandoned, and why: none. The earlier ASan/ptrace failure was resolved by running the required check outside the sandbox.
+- Next action: Next session: implement `pf_io` gzip streaming with a small synthetic `std.sys.MemFs` test; run `blood --json check`, `blood test`, and elevated `blood test --release --asan`; avoid `std.os.Libc`/FFI unless approved.
 
 ### 2026-12-26, session 4
 - Done: Added the tiny synthetic GFA fixture and `harness/data.lock` entry; ticked the M0 package/manifest task. `blood --json check` -> `ok:true`; `blood test` -> `passed=3 failed=0`; release/ASan outside the sandbox -> `passed=3 failed=0`.

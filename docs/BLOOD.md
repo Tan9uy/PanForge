@@ -53,3 +53,16 @@ documentation; its workflow and PR rules do not apply to PanForge. Our `AGENTS.m
 ## Learned traps
 
 Add one entry per verified problem: date, symptom, minimal example, workaround, compiler version.
+
+## Verified API notes (2026-12-26)
+
+- `std.sys.Fs` service methods: `open(path, how) -> std.os.Fd`, `size(fd) -> u64`,
+  `read_at(fd, at, len, mut into: std.bytes.Bytes) -> u64`,
+  `read_some(fd, mut into: std.bytes.Bytes) -> u64`, `write_all(fd, bytes: [u8])`,
+  `stat_fd(fd) -> std.sys.Stat`, and `close_quiet(move fd)`.
+- `std.compress.gzip.Decoder`: `new()`, `push_bounded(mut d, chunk, max_step_out, mut out)
+  -> (u64, u64)` (returns input bytes taken, output bytes appended), `finish_bounded(mut d, max_step,
+  mut out) -> u64`, `bytes_out(d) -> u64`, `is_finished(d) -> bool`, and `members(d) -> u64`.
+- Avoid `std.compress.gzip.Reader` and `decompress_fd`: they need `std.os.Libc` (FFI approval
+  required).
+- Verified on Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)`.
