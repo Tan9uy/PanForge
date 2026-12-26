@@ -4,9 +4,9 @@
 
 - **Milestone:** M0 (spikes), in progress
 - **In progress:** Create the package, `harness/data.lock` and a script that records run manifests
-- **Branch:** `feat/m0-package`; tested code at `69ff7bd`; latest WIP `2789e71`
+- **Branch:** `feat/m0-package`; tested code at `69ff7bd`; latest WIP `102f365`
 - **Next action:** Obtain human guidance for the LeakSanitizer/ptrace failure and approval for any `harness/data.lock` entries, then finish this task and run `blood test --release --asan`.
-- **Blocked:** `harness/data.lock` is human-owned and unchanged. Installed Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)` differs from `/tmp/blood-repo` HEAD `cb6dcb35d0d8f90a17de05447b9d9f228db5cdb6`; the installed compiler wins. The release/ASan retry still reports `LeakSanitizer does not work under ptrace` (`/tmp/panforge-m0-release-asan-retry.txt`).
+- **Blocked:** `harness/data.lock` is human-owned and unchanged. Installed Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)` differs from `/tmp/blood-repo` HEAD `cb6dcb35d0d8f90a17de05447b9d9f228db5cdb6`; the installed compiler wins. The release/ASan retry still reports `LeakSanitizer does not work under ptrace` (`/tmp/panforge-m0-release-asan-current.txt`); normal `blood --json check` and `blood test` pass (`/tmp/panforge-m0-check-current.json`, `/tmp/panforge-m0-test-current.txt`).
 
 ## Milestones
 
@@ -26,6 +26,13 @@ Only the human moves a milestone from "Waiting for review" to "Done".
 ## Session log
 
 Add the newest entry at the top. Never delete entries.
+
+### 2026-12-26, session 3
+- Done: Re-ran `blood --json check` and `blood test`; both pass (`ok:true`, `passed=3 failed=0`). Re-ran `blood test --release --asan`; it still fails with `LeakSanitizer does not work under ptrace`.
+- Branches and commits: `feat/m0-package`; code commits `0a52f00`, `b3501db`, `69ff7bd`; latest WIP `102f365`.
+- Evidence (commands, result files): check -> `ok:true` (`/tmp/panforge-m0-check-current.json`); test -> `passed=3 failed=0` (`/tmp/panforge-m0-test-current.txt`); release/ASan -> `passed=0 failed=3` (`/tmp/panforge-m0-release-asan-current.txt`).
+- Failed or abandoned, and why: stopped after the repeated sanitizer failure rather than disabling or weakening sanitizer checks. Corrected stale metadata: session 1 listed `292ab8`; the actual code commit is `b3501db`, and the latest WIP is `102f365`.
+- Next action: Human guidance for the LeakSanitizer/ptrace execution environment and approval for `harness/data.lock` entries; then rerun the required release/ASan check.
 
 ### 2026-12-26, session 2
 - Done: Retried `blood test --release --asan`; the same LeakSanitizer/ptrace error remains. No source changes were made.
