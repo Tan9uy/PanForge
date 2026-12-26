@@ -4,7 +4,7 @@
 
 - **Milestone:** M0 (spikes), in progress
 - **In progress:** M0 gzip streaming task ticked; next unticked M0 task is BGZF reading
-- **Branch:** `feat/m0-package`; tested code at `826d10f`; docs commit pending
+- **Branch:** `feat/m0-package`; tested code at `826d10f`; docs commits recorded in `git log`
 - **Next action:** Start `Read a BGZF file (many gzip members) completely and correctly`; do not close M0 until the remaining spikes pass and the human reviews them.
 - **Blocked:** M0 remains in progress; no code blocker. `/tmp/blood-repo` and the prior `/tmp/panforge-m0-*` evidence files are absent after restart; fresh evidence is in `/tmp/panforge-m0-resume-*`. `harness/data.lock` is human-owned; its synthetic entry is committed. Installed Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)` differs from the unavailable `/tmp/blood-repo` HEAD; the installed compiler wins.
 
@@ -45,7 +45,7 @@ Add the newest entry at the top. Never delete entries.
 
 ### 2026-12-26, session 7
 - Done: Ticked M0 `Stream a 1 GB gzip file with flat memory` after fresh synthetic evidence. `blood --json check` -> `ok:true`; `blood test` -> `passed=4 failed=0`; `gzip-stats` decoded `1073741824` bytes with CRC32 `1677082187` on three runs. Profile: `allocs 16`, `bytes 813.2KiB`, `HEAP LIVE peak 521.6KiB`; three warm `/usr/bin/time` runs -> median wall `0.64s`, median maximum RSS `81,508 KiB`.
-- Branches and commits: `feat/m0-package`; tested code at `826d10f`; docs commit pending.
+- Branches and commits: `feat/m0-package`; tested code at `826d10f`; the tick commit is `8fc9d41`, and docs commits are recorded in `git log`.
 - Evidence (commands, result files): `blood --json check` -> `ok:true` (`/tmp/panforge-m0-resume-check.json`); `blood test` -> `passed=4 failed=0` (`/tmp/panforge-m0-resume-test.txt`); `blood profile panforge.main --alloc --heap-live --runs 3 -- gzip-stats /tmp/panforge-m0-synthetic-1g.gz` -> `/tmp/panforge-m0-resume-profile.txt`; synthetic gzip `/tmp/panforge-m0-synthetic-1g.gz` -> 1,073,915,558 compressed bytes, 1,073,741,824 decoded bytes, SHA-256 `44ba7d8ff96bee6fd37aec475357fbc5405d36139af7ba9fad6bf07da54bc254`; three warm runs -> `/tmp/panforge-m0-resume-steady-time-1.txt`, `-2.txt`, `-3.txt` and smoke outputs `/tmp/panforge-m0-resume-steady-smoke-1.txt`, `-2.txt`, `-3.txt`.
 - Failed or abandoned, and why: the prior `/tmp/panforge-m0-*` evidence files and `/tmp/blood-repo` were absent after restart, so no old evidence was reused. The first timed run included compilation and was excluded from the median; the three warm runs are the reported measurement. No cross-size comparison was run. Release/ASan was not rerun in this session; M0 remains open.
 - Next action: Start the next unticked M0 task, `Read a BGZF file (many gzip members) completely and correctly`; do not close M0 yet.
