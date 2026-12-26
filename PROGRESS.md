@@ -4,8 +4,8 @@
 
 - **Milestone:** M0 (spikes), in progress
 - **In progress:** M0 tabix-compatible output task ticked; next unticked M0 task is checking `vg` allele-walk output
-- **Branch:** `feat/m0-package`; tested code pending commit; checkpoint docs at `fd882dc`
-- **Next action:** Commit and review the BGZF writer; do not close M0 until the remaining spikes pass and the human reviews them.
+- **Branch:** `feat/m0-package`; tested code at `4e93006`; checkpoint docs at `fd882dc`
+- **Next action:** Human review of the BGZF spike and external tabix validation; the next unticked M0 task needs `vg`, which is not installed.
 - **Blocked:** M0 remains in progress; repo-wide Blood loading is blocked by an untracked external storage symlink, so validation used an isolated source-only copy under `/tmp`. `tabix` and `bgzip` are not installed; external tabix compatibility is not measured. Human-owned `harness/data.lock` has unrelated uncommitted edits and was not changed.
 
 ## Milestones
@@ -45,10 +45,10 @@ Add the newest entry at the top. Never delete entries.
 
 ### 2026-12-26, session 11
 - Done: Ticked M0 `Write compressed output that tabix accepts`. Added `pf_io.bgzf_write` with 32 KiB payload blocks, BGZF header/BSIZE metadata, and the standard BGZF EOF marker; added a `MemFs` test using a 70,000-byte synthetic payload and `bgzf_stats` round-trip (three data blocks plus EOF).
-- Branches and commits: `feat/m0-package`; tested code pending commit; previous tested spike code `890184e`; checkpoint docs `fd882dc`.
+- Branches and commits: `feat/m0-package`; tested code at `4e93006`; previous tested spike code `890184e`; checkpoint docs `fd882dc`.
 - Evidence (commands, result files): isolated source-only `(cd /tmp/panforge-m0-bgzf-validate.Xz2t9Y && blood --json check)` -> `ok:true` (`/tmp/panforge-m0-bgzf-check.txt`); `(cd /tmp/panforge-m0-bgzf-validate.Xz2t9Y && blood test)` -> `passed=8 failed=0` (`/tmp/panforge-m0-bgzf-test.txt`); focused `blood test -k bgzf` -> `passed=2 failed=0` (`/tmp/panforge-m0-bgzf-test-focused.txt`). Repo-wide `blood --json check` refused the external `data` symlink. `tabix` and `bgzip` are not installed; external tabix compatibility is not measured.
-- Failed or abandoned, and why: the first repo-wide check was refused by Blood's workspace loader because of the external storage symlink; validation was rerun in an isolated copy containing only Blood sources, with no changes to the symlink or human-owned lockfile.
-- Next action: Commit and review the BGZF writer, then continue with the next unticked M0 task or wait for human review of external tabix validation.
+- Failed or abandoned, and why: repo-wide checks, including `--frozen`, were refused by Blood's workspace loader because of the external storage symlink; validation was rerun in an isolated copy containing only Blood sources, with no changes to the symlink or human-owned lockfile.
+- Next action: Human review of the BGZF spike and external tabix validation; the next unticked M0 task needs `vg`, which is not installed.
 
 ### 2026-12-26, session 10
 - Done: Ticked M0 `Process chunks on several threads and write output in input order`. Added `pf_io.process_chunks` using `std.tasks.par_map` over chunk starts and a `PoolTasks` test that verifies every output byte matches the expected input-order transform.
