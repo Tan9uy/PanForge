@@ -5,7 +5,7 @@ pub fn gzip_stats(path: str) -> (u64, u32)
     let fd: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?
     defer std.sys.Fs.close_quiet(move fd)
     let size: u64 = std.sys.Fs.size(fd)?
-    let dec = std.compress.gzip.Decoder.new()
+    let dec = std.compress.gzip.Decoder.with_options(std.compress.gzip.Options { max_out: std.u64.MAX })
     let input: std.bytes.Bytes = std.bytes.Bytes.with_capacity(65_536)
     let output: Vec<u8> = Vec.with_capacity_u8(65_536)
     let crc: u32 = 0u32
