@@ -5,8 +5,8 @@
 - **Milestone:** M0 (spikes), in progress
 - **In progress:** M0 tabix-compatible output task ticked; next unticked M0 task is checking `vg` allele-walk output
 - **Branch:** `feat/m0-package`; tested code at `4e93006`; checkpoint docs at `fd882dc`
-- **Next action:** Human review of commit `2e00d66` and external tabix validation; the existing public BGZF fixture passed isolated read/write smoke tests. The next unticked M0 task needs `vg`, which is not installed.
-- **Blocked:** M0 remains in progress; repo-wide Blood loading is blocked by the untracked `data -> /mnt/windows-data/PanForge` symlink, so validation used an isolated source-only copy under `/tmp`. `tabix` and `bgzip` are not installed; external tabix compatibility is not measured. Human-owned `harness/data.lock` has uncommitted edits and was not changed; the download scripts are untracked.
+- **Next action:** Push `feat/m0-package`; external tabix validation remains blocked because `tabix` and `bgzip` are not installed. The public `.tbi` fixture passed isolated smoke and write round-trip tests. The next unticked M0 task needs `vg`, which is not installed.
+- **Blocked:** M0 remains in progress; repo-wide Blood loading is blocked by the untracked `data -> /mnt/windows-data/PanForge` symlink, so validation used an isolated source-only copy under `/tmp`. External tabix compatibility is not measured. Human-owned `harness/data.lock` has uncommitted edits and was not changed; the download scripts are committed at `2e00d66`.
 
 ## Milestones
 
@@ -42,6 +42,12 @@ Only the human moves a milestone from "Waiting for review" to "Done".
 ## Session log
 
 Add the newest entry at the top. Never delete entries.
+
+### 2026-12-26, session 15
+- Done: Used the public `/mnt/windows-data/PanForge/biosamples/test.vcf.bgz.tbi` fixture in isolated `/tmp/panforge-m0-real-fixture.4TwsLy`; temporary host-filesystem tests covered BGZF stats, positional reads, and `bgzf_write` round-trip. No genomic contents were printed or committed.
+- Evidence: `blood --json check` -> `ok:true` (`/tmp/panforge-m0-real-fixture.4TwsLy/check-tabix-fixture-2.txt`); focused `.tbi` tests -> `passed=2 failed=0` (`/tmp/panforge-m0-real-fixture.4TwsLy/real-tabix-fixture-test-2.txt`); full `blood test` -> `passed=12 failed=0` (`/tmp/panforge-m0-real-fixture.4TwsLy/full-test-tabix-fixture.txt`).
+- Blocked: `tabix`, `bgzip`, `bcftools`, and `vg` are not installed. These tests validate BGZF/index fixture handling and writer round-trip only; they do not prove external `tabix` acceptance. Repo-wide Blood loading remains blocked by the external `data` symlink.
+- Next action: Push `feat/m0-package`; obtain external tabix validation before claiming the M0 tabix task passes.
 
 ### 2026-12-26, session 14
 - Committed the script corrections as `2e00d66` (`fix(scripts): correct fixture download and lock generation`). Staged only `PROGRESS.md`, `scripts/fetch_test_data.sh`, and `scripts/update_data_lock.sh`; left the human-owned `harness/data.lock` and `data` symlink untouched.
