@@ -3,9 +3,9 @@
 ## Current state
 
 - **Milestone:** M0 (spikes), in progress
-- **In progress:** M0 positional-read task ticked; next unticked M0 task is threaded chunk processing
+- **In progress:** M0 threaded chunk processing task ticked; next unticked M0 task is tabix-compatible output
 - **Branch:** `feat/m0-package`; tested code at `cd81282`; docs commits recorded in `git log`
-- **Next action:** Start `Process chunks on several threads and write output in input order`; do not close M0 until the remaining spikes pass and the human reviews them.
+- **Next action:** Start `Write compressed output that tabix accepts`; do not close M0 until the remaining spikes pass and the human reviews them.
 - **Blocked:** M0 remains in progress; no code blocker. `/tmp/blood-repo` and the prior `/tmp/panforge-m0-*` evidence files are absent after restart; fresh evidence is in `/tmp/panforge-m0-resume-*`, `/tmp/panforge-m0-bgzf-*`, and `/tmp/panforge-m0-readat-*`. `harness/data.lock` is human-owned; its synthetic entry is committed. Installed Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)` differs from the unavailable `/tmp/blood-repo` HEAD; the installed compiler wins.
 
 ## Milestones
@@ -42,6 +42,13 @@ Only the human moves a milestone from "Waiting for review" to "Done".
 ## Session log
 
 Add the newest entry at the top. Never delete entries.
+
+### 2026-12-26, session 10
+- Done: Ticked M0 `Process chunks on several threads and write output in input order`. Added `pf_io.process_chunks` using `std.tasks.par_map` over chunk starts and a `PoolTasks` test that verifies every output byte matches the expected input-order transform.
+- Branches and commits: `feat/m0-package`; tested code pending commit; previous commits `cd81282`, `cb7a046`.
+- Evidence (commands, result files): `blood --json check` -> `ok:true` (`/tmp/panforge-m0-threads-check-1.json`); `blood test` -> `passed=7 failed=0` (`/tmp/panforge-m0-threads-test-1.txt`); `blood test -k parallel` -> `passed=1 failed=0` (`/tmp/panforge-m0-threads-test-focused.txt`). Release/ASan was not run in this session; M0 remains open.
+- Failed or abandoned, and why: none. The first implementation compiled and passed on the first run.
+- Next action: Start the next unticked M0 task, `Write compressed output that tabix accepts`; do not close M0 yet.
 
 ### 2026-12-26, session 9
 - Done: Ticked M0 `Read a file at given positions`. Added `pf_io.read_at` with bounds checks, a bounded buffer, and a synthetic `MemFs` test verifying the exact returned bytes.

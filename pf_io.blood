@@ -80,3 +80,35 @@ pub fn read_at(path: str, at: u64, len: u64) -> Vec<u8>
     if got != len { fail std.Malformed { at: at } }
     std.bytes.Bytes.into_vec(move buf)
 }
+
+pub fn process_chunks(input: [u8], chunk_len: u64) -> Vec<u8>
+    needs { std.tasks.Tasks } fails { std.Malformed } {
+    if chunk_len == 0u64 { fail std.Malformed { at: 0 } }
+    let starts: Vec<u64> = []
+    let at: u64 = 0
+    while at < input.len() {
+        starts.push(at)
+        let remaining: u64 = input.len() - at
+        if chunk_len >= remaining {
+            at = input.len()
+        } else {
+            at += chunk_len
+        }
+    }
+    let transformed: Vec<Vec<u8>> = std.tasks.par_map(starts.view_of(), |start| {
+        let remaining: u64 = input.len() - start
+        let end: u64 = if chunk_len < remaining { start + chunk_len } else { input.len() }
+        let out: Vec<u8> = Vec.with_capacity_u8(end - start)
+        for i in start..end {
+            out.push(input[i] ^ 0xffu8)
+        }
+        out
+    })
+    let out: Vec<u8> = Vec.with_capacity_u8(input.len())
+    for chunk in transformed.view_of() {
+        for i in 0..chunk.len() {
+            out.push(chunk[i])
+        }
+    }
+    out
+}

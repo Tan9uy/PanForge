@@ -90,3 +90,17 @@ test "positional read returns requested bytes" {
         }
     }
 }
+
+test "parallel chunks preserve input order" {
+    provide { std.tasks.PoolTasks } {
+        let input: Vec<u8> = []
+        for i in 0..100 {
+            input.push(i.to_u8())
+        }
+        let output = process_chunks(input.view_of(), 10)?
+        assert output.len() == input.len()
+        for i in 0..input.len() {
+            assert output[i] == (input[i] ^ 0xffu8)
+        }
+    }
+}
