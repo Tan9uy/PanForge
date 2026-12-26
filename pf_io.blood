@@ -68,3 +68,15 @@ pub fn bgzf_stats(path: str) -> (u64, u32, u64)
     }
     (total_out, crc, members)
 }
+
+pub fn read_at(path: str, at: u64, len: u64) -> Vec<u8>
+    needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let fd: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let size: u64 = std.sys.Fs.size(fd)?
+    if at > size || len > size - at { fail std.Malformed { at: at } }
+    let buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(len)
+    let got: u64 = std.sys.Fs.read_at(fd, at, len, mut buf)?
+    if got != len { fail std.Malformed { at: at } }
+    std.bytes.Bytes.into_vec(move buf)
+}

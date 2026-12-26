@@ -75,3 +75,18 @@ test "bgzf stats reads several synthetic members" {
         assert stats.2 == 3u64
     }
 }
+
+test "positional read returns requested bytes" {
+    provide { std.sys.MemFs } {
+        let payload: Vec<u8> = []
+        for i in 0..100 {
+            payload.push(((i * 17u64 + 5u64) & 0xffu64).to_u8())
+        }
+        std.sys.Fs.write("/synthetic.bin", payload)?
+        let slice = read_at("/synthetic.bin", 10, 20)?
+        assert slice.len() == 20u64
+        for i in 0..20 {
+            assert slice[i] == payload[10 + i]
+        }
+    }
+}
