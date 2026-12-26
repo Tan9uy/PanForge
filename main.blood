@@ -4,8 +4,32 @@ pub fn greet() -> str {
     "hello from panforge\n"
 }
 
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    std.sys.Stdio.write_out(greet())?
+priv fn exec_words(words: Vec<str>) -> u8
+    needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    if words.len() != 5 || words[0] != "manifest" {
+        std.sys.Stdio.eprintln("usage: panforge manifest PATH COMMAND INPUT OUTPUT")
+        return 2
+    }
+    try {
+        record_manifest(words[1], words[2], words[3], words[4])?
+        0
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("panforge: could not record manifest")
+            1
+        },
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("panforge: could not encode manifest")
+            1
+        },
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let words: Vec<str> = std.os.args()
+        exec_words(words)
+    }
 }
 
 test "greets" {
