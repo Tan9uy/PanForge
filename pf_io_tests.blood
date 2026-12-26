@@ -104,3 +104,18 @@ test "parallel chunks preserve input order" {
         }
     }
 }
+
+test "bgzf write round-trips synthetic payload" {
+    provide { std.sys.MemFs } {
+        let payload: Vec<u8> = []
+        for i in 0..70_000 {
+            payload.push(((i * 73u64 + 11u64) & 0xffu64).to_u8())
+        }
+        let written = bgzf_write("/synthetic-output.bgzf", payload.view_of())?
+        let stats = bgzf_stats("/synthetic-output.bgzf")?
+        assert written > 0u64
+        assert stats.0 == payload.len()
+        assert stats.1 == std.hash.crc32_from(0u32, payload.view_of())
+        assert stats.2 == 4u64
+    }
+}

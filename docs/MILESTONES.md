@@ -10,7 +10,7 @@ You may add sub-tasks under a task. Start on chromosome 20.
 - [x] Read a BGZF file (many gzip members) completely and correctly
 - [x] Read a file at given positions
 - [x] Process chunks on several threads and write output in input order
-- [ ] Write compressed output that `tabix` accepts
+- [x] Write compressed output that `tabix` accepts
 - [ ] Check which `vg` commands emit allele walks (the `AT` field) and nested sites
 - [ ] Run the baseline (`vg surject` or `vg deconstruct`, then `bcftools csq` and VEP); record it
 
