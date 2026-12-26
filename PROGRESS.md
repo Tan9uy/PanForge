@@ -4,9 +4,9 @@
 
 - **Milestone:** M0 (spikes), in progress
 - **In progress:** Create the package, `harness/data.lock` and a script that records run manifests
-- **Branch:** `feat/m0-package`; tested code at `69ff7bd`
-- **Next action:** Obtain human approval for any `harness/data.lock` entries and guidance for the LeakSanitizer/ptrace failure, then finish this task and run `blood test --release --asan`.
-- **Blocked:** `harness/data.lock` is human-owned and unchanged. Installed Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)` differs from `/tmp/blood-repo` HEAD `cb6dcb35d0d8f90a17de05447b9d9f228db5cdb6`; the installed compiler wins. `blood test --release --asan` did not execute tests because LeakSanitizer reported a ptrace error (`/tmp/panforge-m0-release-asan.txt`).
+- **Branch:** `feat/m0-package`; tested code at `69ff7bd`; latest WIP `2789e71`
+- **Next action:** Obtain human guidance for the LeakSanitizer/ptrace failure and approval for any `harness/data.lock` entries, then finish this task and run `blood test --release --asan`.
+- **Blocked:** `harness/data.lock` is human-owned and unchanged. Installed Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)` differs from `/tmp/blood-repo` HEAD `cb6dcb35d0d8f90a17de05447b9d9f228db5cdb6`; the installed compiler wins. The release/ASan retry still reports `LeakSanitizer does not work under ptrace` (`/tmp/panforge-m0-release-asan-retry.txt`).
 
 ## Milestones
 
@@ -26,6 +26,13 @@ Only the human moves a milestone from "Waiting for review" to "Done".
 ## Session log
 
 Add the newest entry at the top. Never delete entries.
+
+### 2026-12-26, session 2
+- Done: Retried `blood test --release --asan`; the same LeakSanitizer/ptrace error remains. No source changes were made.
+- Branches and commits: `feat/m0-package`; prior WIP `2789e71`; retry-evidence commit pending.
+- Evidence (commands, result files): retry -> status 1, `passed=0 failed=3`, raw output `/tmp/panforge-m0-release-asan-retry.txt`; an elevated invocation did not execute tests because its result path was malformed.
+- Failed or abandoned, and why: stopped after the repeated sanitizer failure rather than disabling or weakening sanitizer checks.
+- Next action: Human guidance for the LeakSanitizer/ptrace execution environment and approval for `harness/data.lock` entries; then rerun the required release/ASan check.
 
 ### 2026-12-26, session 1
 - Done: Read the project guidance and Blood skill; created the Blood package, manifest JSON Lines writer, tests and CLI command.
