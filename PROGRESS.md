@@ -3,10 +3,10 @@
 ## Current state
 
 - **Milestone:** M0 (spikes), in progress
-- **In progress:** Stream a 1 GB gzip file with flat memory (next unticked M0 task)
-- **Branch:** `feat/m0-package`; tested code at `fc100c2`; latest commit `7117976`
-- **Next action:** Next session: implement the `pf_io` gzip streaming spike with a small synthetic `std.sys.MemFs` test; avoid `std.os.Libc`/FFI unless approved.
-- **Blocked:** No current blocker. `harness/data.lock` is human-owned; its synthetic entry is committed. Installed Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)` differs from `/tmp/blood-repo` HEAD `cb6dcb35d0d8f90a17de05447b9d9f228db5cdb6`; the installed compiler wins.
+- **In progress:** M0 gzip streaming spike implemented and measured; its task remains unticked pending review
+- **Branch:** `feat/m0-package`; tested code at `826d10f`; latest commit `826d10f`; PROGRESS update pending
+- **Next action:** After restart, review the recorded 1 GiB evidence and tick the M0 streaming task if accepted; the next unticked M0 task is `Read a BGZF file (many gzip members) completely and correctly`.
+- **Blocked:** M0 remains in progress; there is no code blocker. `harness/data.lock` is human-owned; its synthetic entry is committed. Installed Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)` differs from `/tmp/blood-repo` HEAD `cb6dcb35d0d8f90a17de05447b9d9f228db5cdb6`; the installed compiler wins.
 
 ## Milestones
 
@@ -28,7 +28,8 @@ Only the human moves a milestone from "Waiting for review" to "Done".
 - Module: `pf_io`; target: stream a gzip file with flat memory.
 - Use `std.sys.Fs.open(path, std.sys.OpenHow.Read)?`, `std.sys.Fs.size(fd)?`,
   `std.sys.Fs.read_at(fd, at, len, mut into)?`, and `std.sys.Fs.close_quiet(move fd)`.
-- Use `std.compress.gzip.Decoder.new()`, `Decoder.push_bounded(mut d, chunk, max_step_out, mut out)
+- Use `std.compress.gzip.Decoder.with_options(std.compress.gzip.Options { max_out: std.u64.MAX })`;
+  `Decoder.new()` defaults to a 64 MiB lifetime cap. Use `Decoder.push_bounded(mut d, chunk, max_step_out, mut out)
   -> (u64, u64)` (returns input bytes taken, output bytes appended), and
   `Decoder.finish_bounded(mut d, max_step, mut out) -> u64`.
 - Do not use `std.compress.gzip.Reader` or `decompress_fd`: they need `std.os.Libc`
@@ -41,6 +42,14 @@ Only the human moves a milestone from "Waiting for review" to "Done".
 ## Session log
 
 Add the newest entry at the top. Never delete entries.
+
+### 2026-12-26, session 6
+- Done: Added `pf_io.gzip_stats` with fixed 64 KiB input/output buffers, count and CRC32 results, one synthetic MemFs test, and a `gzip-stats PATH` CLI spike. Fixed the initial 64 MiB decoder lifetime cap with explicit `max_out: std.u64.MAX`. Code commits: `995370f`, `a9a17c8`, `826d10f`; the M0 task is still unticked pending review.
+- Branches and commits: `feat/m0-package`; tested code and latest code commit `826d10f`; this PROGRESS-only update is pending commit.
+- Evidence (commands, result files): `blood --json check` -> `ok:true` (`/tmp/panforge-m0-pf-io-large-check.json`); `blood test` -> `passed=4 failed=0` (`/tmp/panforge-m0-pf-io-large-test.txt`); `blood test --release --asan` -> `passed=4 failed=0` (`/tmp/panforge-m0-pf-io-large-release-asan.txt`). The 1 GiB synthetic gzip has SHA-256 `274b00263df6460b12ddaf8c001c8de302779b791ff0dd95fe92e91a7539bf64`, 1,073,924,191 compressed bytes and 1,073,741,824 decoded bytes (`/tmp/panforge-m0-gzip-input-evidence.txt`); CLI smoke returned `1073741824 2589103016`, exit 0 (`/tmp/panforge-m0-gzip-1g-smoke.txt`).
+- Measurements: `blood profile panforge.main --alloc --heap-live --runs 3` -> median wall `279.95ms`, `allocs 17`, `bytes 813.8KiB`, `HEAP LIVE ... peak 522.0KiB` (`/tmp/panforge-m0-gzip-heap-profile.txt`). Three `/usr/bin/time -v blood run` runs -> median wall `0.68s`, median maximum RSS `80,932 KiB` (`/tmp/panforge-m0-gzip-time-1.txt`, `-2.txt`, `-3.txt`). `blood profile ... --runs 6 --compare` was `NOISE / INCONCLUSIVE` with allocation delta `+0` (`/tmp/panforge-m0-gzip-compare-6.txt`).
+- Failed or abandoned, and why: the first CLI enum catch pattern and argument count were corrected; the first 1 GiB run failed on the default decoder cap and was fixed. A direct small/large profile comparison was rejected because Blood requires identical argument vectors; no cross-size comparison is claimed. Initial Git staging needed approval because `.git` is read-only in the sandbox.
+- Next action: After the computer restart, inspect this file and `git status`, rerun `blood --json check` and `blood test`, then review the recorded evidence for ticking the M0 streaming task. Do not close M0; the next unticked task is BGZF reading.
 
 ### 2026-12-26, session 5
 - Done: M0 package/manifest task ticked and committed as `7117976`; read the Blood skill and mapped the streaming APIs. No Blood code for the streaming spike yet.
