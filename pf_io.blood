@@ -34,3 +34,37 @@ pub fn gzip_stats(path: str) -> (u64, u32)
     }
     (dec.bytes_out(), crc)
 }
+
+pub fn bgzf_stats(path: str) -> (u64, u32, u64)
+    needs { std.sys.Fs } fails { std.sys.IoError, std.compress.gzip.Error, std.Malformed } {
+    let fd: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let size: u64 = std.sys.Fs.size(fd)?
+    let header: std.bytes.Bytes = std.bytes.Bytes.with_capacity(18)
+    let block: std.bytes.Bytes = std.bytes.Bytes.with_capacity(65_536)
+    let total_out: u64 = 0
+    let crc: u32 = 0u32
+    let members: u64 = 0
+    let at: u64 = 0
+    while at < size {
+        header.clear()
+        let got: u64 = std.sys.Fs.read_at(fd, at, 18, mut header)?
+        if got != 18 { fail std.Malformed { at: at } }
+        let bytes: [u8] = header.view_of()
+        if bytes[0] != 31u8 || bytes[1] != 139u8 || bytes[2] != 8u8 { fail std.Malformed { at: at } }
+        if (bytes[3] & 4u8) == 0u8 { fail std.Malformed { at: at } }
+        if bytes[10] != 6u8 || bytes[11] != 0u8 { fail std.Malformed { at: at } }
+        if bytes[12] != 66u8 || bytes[13] != 67u8 || bytes[14] != 2u8 || bytes[15] != 0u8 { fail std.Malformed { at: at } }
+        let bsize: u64 = bytes[16].to_u64() + (bytes[17].to_u64() << 8u64) + 1u64
+        if bsize < 18u64 || bsize > 65_536u64 || bsize > size - at { fail std.Malformed { at: at } }
+        block.clear()
+        let got_block: u64 = std.sys.Fs.read_at(fd, at, bsize, mut block)?
+        if got_block != bsize { fail std.Malformed { at: at } }
+        let decoded: Vec<u8> = std.compress.gzip.decompress(block.view_of(), 65_536u64)?
+        total_out += decoded.len()
+        crc = std.hash.crc32_from(crc, decoded.view_of())
+        members += 1
+        at += bsize
+    }
+    (total_out, crc, members)
+}

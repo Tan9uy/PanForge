@@ -1,5 +1,34 @@
 namespace panforge
 
+priv fn bgzf_member(payload: [u8]) -> Vec<u8> {
+    let compressed: Vec<u8> = std.compress.gzip.compress(payload)
+    let total: u64 = compressed.len() + 8u64
+    let bsize: u64 = total - 1u64
+    let out: Vec<u8> = Vec.with_capacity_u8(total)
+    out.push(31u8)
+    out.push(139u8)
+    out.push(8u8)
+    out.push(4u8)
+    out.push(0u8)
+    out.push(0u8)
+    out.push(0u8)
+    out.push(0u8)
+    out.push(0u8)
+    out.push(255u8)
+    out.push(6u8)
+    out.push(0u8)
+    out.push(66u8)
+    out.push(67u8)
+    out.push(2u8)
+    out.push(0u8)
+    out.push(bsize.to_u8())
+    out.push((bsize >> 8u64).to_u8())
+    for i in 10..compressed.len() {
+        out.push(compressed[i])
+    }
+    out
+}
+
 test "gzip stats streams a synthetic file" {
     provide { std.sys.MemFs } {
         let payload: Vec<u8> = []
@@ -11,5 +40,38 @@ test "gzip stats streams a synthetic file" {
         let stats = gzip_stats("/synthetic.gzip")?
         assert stats.0 == payload.len()
         assert stats.1 == std.hash.crc32_from(0u32, payload.view_of())
+    }
+}
+
+test "bgzf stats reads several synthetic members" {
+    provide { std.sys.MemFs } {
+        let first: Vec<u8> = []
+        for i in 0..1000 {
+            first.push(((i * 73u64 + 11u64) & 0xffu64).to_u8())
+        }
+        let second: Vec<u8> = []
+        for i in 0..2000 {
+            second.push(((i * 19u64 + 7u64) & 0xffu64).to_u8())
+        }
+        let third: Vec<u8> = []
+        for i in 0..500 {
+            third.push(((i * 31u64 + 3u64) & 0xffu64).to_u8())
+        }
+        let member1: Vec<u8> = bgzf_member(first.view_of())
+        let member2: Vec<u8> = bgzf_member(second.view_of())
+        let member3: Vec<u8> = bgzf_member(third.view_of())
+        let encoded: Vec<u8> = []
+        for i in 0..member1.len() { encoded.push(member1[i]) }
+        for i in 0..member2.len() { encoded.push(member2[i]) }
+        for i in 0..member3.len() { encoded.push(member3[i]) }
+        std.sys.Fs.write("/synthetic.bgzf", encoded)?
+        let stats = bgzf_stats("/synthetic.bgzf")?
+        assert stats.0 == first.len() + second.len() + third.len()
+        let crc: u32 = 0u32
+        crc = std.hash.crc32_from(crc, first.view_of())
+        crc = std.hash.crc32_from(crc, second.view_of())
+        crc = std.hash.crc32_from(crc, third.view_of())
+        assert stats.1 == crc
+        assert stats.2 == 3u64
     }
 }
