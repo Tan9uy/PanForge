@@ -4,7 +4,7 @@
 
 - **Milestone:** M0 (spikes), in progress
 - **In progress:** M0 BGZF reading task ticked; next unticked M0 task is positional reads
-- **Branch:** `feat/m0-package`; tested code: current branch; prior commit `826d10f`; docs commits recorded in `git log`
+- **Branch:** `feat/m0-package`; tested code at `7388d1e`; docs commits recorded in `git log`
 - **Next action:** Start `Read a file at given positions`; do not close M0 until the remaining spikes pass and the human reviews them.
 - **Blocked:** M0 remains in progress; no code blocker. `/tmp/blood-repo` and the prior `/tmp/panforge-m0-*` evidence files are absent after restart; fresh evidence is in `/tmp/panforge-m0-resume-*` and `/tmp/panforge-m0-bgzf-*`. `harness/data.lock` is human-owned; its synthetic entry is committed. Installed Blood `0.0.23 (#304e45c1, store vintage #ce5d0f30)` differs from the unavailable `/tmp/blood-repo` HEAD; the installed compiler wins.
 
@@ -45,7 +45,7 @@ Add the newest entry at the top. Never delete entries.
 
 ### 2026-12-26, session 8
 - Done: Ticked M0 `Read a BGZF file (many gzip members) completely and correctly`. Added `pf_io.bgzf_stats` with 18-byte BGZF header/BSIZE validation, bounded 64 KiB block buffers, per-member decompress, total decoded bytes, CRC32, and member count; added a synthetic three-member `MemFs` test and helper.
-- Branches and commits: `feat/m0-package`; tested code: current branch; prior commit `826d10f`; previous docs commits `8fc9d41`, `1e689b4`.
+- Branches and commits: `feat/m0-package`; tested code at `7388d1e`; previous docs commits `8fc9d41`, `1e689b4`.
 - Evidence (commands, result files): `blood --json check` -> `ok:true` (`/tmp/panforge-m0-bgzf-check-1.json`); `blood test` -> `passed=5 failed=0` (`/tmp/panforge-m0-bgzf-test-1.txt`); `blood test -k bgzf` -> `passed=1 failed=0` (`/tmp/panforge-m0-bgzf-test-focused.txt`). Release/ASan was not run in this session; M0 remains open.
 - Failed or abandoned, and why: none. The first implementation compiled and passed on the first run.
 - Next action: Start the next unticked M0 task, `Read a file at given positions`; do not close M0 yet.
