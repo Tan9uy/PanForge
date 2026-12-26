@@ -4,10 +4,10 @@
 
 - **Milestone:** M0 (spikes), in progress
 - **In progress:** M0 tabix-compatible output task ticked; external tabix validation passed with htslib 1.22.1; next unticked M0 task is checking `vg` allele-walk output
-- **Branch:** `feat/m0-package`; tested code at `4e93006`; checkpoint docs at `fd882dc`
-- **Next action:** Human review of the passing external tabix check; commit the validation note and push `feat/m0-package` if needed. The next unticked M0 task needs `vg`, which is not installed.
+- **Branch:** `feat/m0-package`; tested code at `4e93006`; validation note `15eee84` pushed to origin
+- **Next action:** Human review of the passing external tabix check. The next unticked M0 task needs `vg`, which is not installed.
 - **Blocked:** M0 remains in progress; repo-wide Blood loading is blocked by the untracked `data -> /mnt/windows-data/PanForge` symlink, so validation used an isolated source-only copy under `/tmp`. `bcftools` and `vg` are not installed. Human-owned `harness/data.lock` has uncommitted edits and was not changed; the download scripts are committed at `2e00d66`.
-- **Push blocker:** `git push origin feat/m0-package` failed with `fatal: could not read Username for 'https://github.com': No such device or address`; no remote change was made.
+- **Push status:** `git push origin feat/m0-package` -> `b9f9060..15eee84  feat/m0-package -> feat/m0-package` (exit=0); the earlier authentication failure was resolved.
 
 ## Milestones
 
@@ -49,6 +49,7 @@ Add the newest entry at the top. Never delete entries.
 - Evidence: `blood --json check` -> `ok:true` (`/tmp/panforge-m0-real-fixture.4TwsLy/check-tabix-acceptance.txt`); focused writer test -> `passed=1 failed=0` (`/tmp/panforge-m0-real-fixture.4TwsLy/real-vcf-fixture-test.txt`); full `blood test` -> `passed=13 failed=0` (`/tmp/panforge-m0-real-fixture.4TwsLy/full-test-tabix-acceptance.txt`); external tabix/bgzip checks -> exit=0 (`/tmp/panforge-m0-real-fixture.4TwsLy/tabix-index.txt`, `tabix-contigs.txt`, `tabix-query.txt`, `bgzip-test.txt`).
 - Blocked: repo-wide Blood loading remains blocked by the external `data` symlink; `bcftools` and `vg` are not installed. No release/ASan, profiling, timing, or memory measurements were performed.
 - Next action: Human review of M0 and push the validation note; the next unticked M0 task needs `vg`.
+- Push retry: `git push origin feat/m0-package` -> `b9f9060..15eee84  feat/m0-package -> feat/m0-package` (exit=0).
 
 ### 2026-12-26, session 15
 - Done: Used the public `/mnt/windows-data/PanForge/biosamples/test.vcf.bgz.tbi` fixture in isolated `/tmp/panforge-m0-real-fixture.4TwsLy`; temporary host-filesystem tests covered BGZF stats, positional reads, and `bgzf_write` round-trip. No genomic contents were printed or committed.
