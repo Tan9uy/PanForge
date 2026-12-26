@@ -6,8 +6,11 @@ pub fn greet() -> str {
 
 priv fn exec_words(words: Vec<str>) -> u8
     needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    if words.len() == 2 && words[0] == "gzip-stats" {
+        return exec_gzip_stats(words[1])
+    }
     if words.len() != 5 || words[0] != "manifest" {
-        std.sys.Stdio.eprintln("usage: panforge manifest PATH COMMAND INPUT OUTPUT")
+        std.sys.Stdio.eprintln("usage: panforge manifest PATH COMMAND INPUT OUTPUT\n       panforge gzip-stats PATH")
         return 2
     }
     try {
@@ -20,6 +23,29 @@ priv fn exec_words(words: Vec<str>) -> u8
         },
         std.Malformed { .. } => {
             std.sys.Stdio.eprintln("panforge: could not encode manifest")
+            1
+        },
+    }
+}
+
+priv fn exec_gzip_stats(path: str) -> u8
+    needs { std.sys.Fs, std.sys.Stdio } {
+    try {
+        let stats = gzip_stats(path)?
+        let line: str = ""
+        std.text.push_u64(mut line, stats.0)
+        line.push(" ")
+        std.text.push_u64(mut line, stats.1.to_u64())
+        line.push("\n")
+        std.sys.Stdio.write_out(line)?
+        0
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("panforge: could not read gzip input")
+            1
+        },
+        _ => {
+            std.sys.Stdio.eprintln("panforge: could not decode gzip input")
             1
         },
     }
