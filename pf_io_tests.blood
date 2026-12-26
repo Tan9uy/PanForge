@@ -1,0 +1,15 @@
+namespace panforge
+
+test "gzip stats streams a synthetic file" {
+    provide { std.sys.MemFs } {
+        let payload: Vec<u8> = []
+        for i in 0..300_000 {
+            payload.push(((i * 73u64 + (i >> 3u64) * 19u64) & 0xffu64).to_u8())
+        }
+        let encoded: Vec<u8> = std.compress.gzip.compress(payload.view_of())
+        std.sys.Fs.write("/synthetic.gzip", encoded)?
+        let stats = gzip_stats("/synthetic.gzip")?
+        assert stats.0 == payload.len()
+        assert stats.1 == std.hash.crc32_from(0u32, payload.view_of())
+    }
+}

@@ -1,0 +1,36 @@
+namespace panforge
+
+pub fn gzip_stats(path: str) -> (u64, u32)
+    needs { std.sys.Fs } fails { std.sys.IoError, std.compress.gzip.Error } {
+    let fd: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let size: u64 = std.sys.Fs.size(fd)?
+    let dec = std.compress.gzip.Decoder.new()
+    let input: std.bytes.Bytes = std.bytes.Bytes.with_capacity(65_536)
+    let output: Vec<u8> = Vec.with_capacity_u8(65_536)
+    let crc: u32 = 0u32
+    let at: u64 = 0
+    while at < size {
+        input.clear()
+        let got: u64 = std.sys.Fs.read_at(fd, at, 65_536, mut input)?
+        if got == 0 { break }
+        let chunk: [u8] = input.view_of()[0..got]
+        output.clear()
+        let _step = dec.push_bounded(chunk, 65_536, mut output)?
+        crc = std.hash.crc32_from(crc, output.view_of())
+        at += got
+        while true {
+            output.clear()
+            let _drain = dec.push_bounded(input.view_of()[0..0], 65_536, mut output)?
+            if output.is_empty() { break }
+            crc = std.hash.crc32_from(crc, output.view_of())
+        }
+    }
+    while true {
+        output.clear()
+        let _made = dec.finish_bounded(65_536, mut output)?
+        if output.is_empty() { break }
+        crc = std.hash.crc32_from(crc, output.view_of())
+    }
+    (dec.bytes_out(), crc)
+}
