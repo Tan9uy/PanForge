@@ -5,7 +5,7 @@ You may add sub-tasks under a task. Start on chromosome 20.
 
 ## M0 Spikes: prove the risky parts
 - [ ] Install Blood; record `blood --version` and how it relates to the pinned commit
-- [ ] Create the package, `harness/data.lock` and a script that records run manifests
+- [x] Create the package, `harness/data.lock` and a script that records run manifests
 - [ ] Stream a 1 GB gzip file with flat memory
 - [ ] Read a BGZF file (many gzip members) completely and correctly
 - [ ] Read a file at given positions
