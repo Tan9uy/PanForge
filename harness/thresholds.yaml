@@ -1,0 +1,10 @@
+# Human-owned. The agent must not edit this file.
+# Proposed values: review after the M0 baseline.
+memory:
+  annotate_whole_genome_peak_gib: 2
+  index_build_peak_gib: 32
+accuracy:
+  m3_min_agreement_with_bcftools_csq_where_projection_exact: 0.99
+  m4_protein_accuracy: better_than_baseline
+determinism:
+  identical_output_thread_counts: [1, 16]

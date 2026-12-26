@@ -1,0 +1,3 @@
+# Every input used by tests and benchmarks: name, URL, version, sha256.
+# The agent proposes entries; the human approves them.
+# name | url | version | sha256
