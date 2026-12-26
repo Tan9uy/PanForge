@@ -1,0 +1,13 @@
+namespace panforge
+
+test "manifest line escapes JSON strings" {
+    assert manifest_line("panforge build", "chr20.gfa.gz", "idx/")?.len() > 0
+    assert manifest_line("a\"b\\c\n", "in", "out")? == "{\"command\":\"a\\\"b\\\\c\\n\",\"input\":\"in\",\"output\":\"out\"}\n"
+}
+
+test "record manifest writes one JSON line" {
+    provide { std.sys.MemFs } {
+        record_manifest("/runs.jsonl", "panforge build", "chr20.gfa.gz", "idx/")?
+        assert std.sys.Fs.read_text("/runs.jsonl")?.len() > 0
+    }
+}
