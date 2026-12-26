@@ -1,0 +1,12 @@
+.blood/
+build/
+harness/results/
+*.pfi
+*.gfa
+*.gfa.gz
+*.gff
+*.gff.gz
+*.vcf
+*.vcf.gz
+*.bgz
+*.bgz.gz

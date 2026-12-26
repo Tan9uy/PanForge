@@ -1,0 +1,5 @@
+Package {
+    name: "panforge"
+    version: "0.1.0"
+    entry: "panforge.main"
+}
