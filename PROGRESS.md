@@ -5,8 +5,8 @@
 - **Milestone:** M0 (spikes), in progress
 - **In progress:** M0 tabix-compatible output task ticked; next unticked M0 task is checking `vg` allele-walk output
 - **Branch:** `feat/m0-package`; tested code at `4e93006`; checkpoint docs at `fd882dc`
-- **Next action:** Human review of the BGZF spike and external tabix validation; the next unticked M0 task needs `vg`, which is not installed.
-- **Blocked:** M0 remains in progress; repo-wide Blood loading is blocked by an untracked external storage symlink, so validation used an isolated source-only copy under `/tmp`. `tabix` and `bgzip` are not installed; external tabix compatibility is not measured. Human-owned `harness/data.lock` has unrelated uncommitted edits and was not changed.
+- **Next action:** Review the corrected download scripts and choose a repo-local data destination before any real fetch; no real data was downloaded. The next unticked M0 task needs `vg`, which is not installed.
+- **Blocked:** M0 remains in progress; repo-wide Blood loading is blocked by the untracked `data -> /mnt/windows-data/PanForge` symlink, so validation used an isolated source-only copy under `/tmp`. `tabix` and `bgzip` are not installed; external tabix compatibility is not measured. Human-owned `harness/data.lock` has uncommitted edits and was not changed; the download scripts are untracked.
 
 ## Milestones
 
@@ -42,6 +42,18 @@ Only the human moves a milestone from "Waiting for review" to "Done".
 ## Session log
 
 Add the newest entry at the top. Never delete entries.
+
+### 2026-12-26, session 13
+- Corrected `scripts/fetch_test_data.sh` and `scripts/update_data_lock.sh`: dry-run no longer creates directories or prints a false repo link; optional-option help matches the implemented HG002 assembly and full-genome FASTA downloads; the real HPRC GFA URL is passed to the lock generator and has a real default fallback.
+- Evidence: `bash -n scripts/fetch_test_data.sh scripts/update_data_lock.sh` -> OK; isolated `/tmp/panforge-script-fix.D7ImpL` dry-run with `--with-hg002 --with-all-chr` -> exit=0, no destination or link created, and no lock-generator invocation (`/tmp/panforge-script-fix.D7ImpL/dry-run.txt`); temporary lock-generator run -> exit=0 and emitted the full HPRC URL without `local-or-env` (`/tmp/panforge-script-fix.D7ImpL/proposed`).
+- `harness/data.lock` and the `data` symlink were not changed. No real download or Blood test was run; the external symlink still blocks repo-wide Blood loading.
+- Next action: Human review of the script corrections; choose a repo-local destination before any real fetch.
+
+### 2026-12-26, session 12
+- Reviewed the human-added `scripts/fetch_test_data.sh` and `scripts/update_data_lock.sh`. They stage public Ensembl chr20 FASTA/GFF, 1000 Genomes VCF/TBI, HPRC chr20 graph, and biosamples fixtures, then generate lock entries. No downloads were performed and `harness/data.lock` was not edited.
+- Evidence: `bash -n scripts/fetch_test_data.sh scripts/update_data_lock.sh` -> OK; `scripts/fetch_test_data.sh --dest /tmp/panforge-fetch-dry-run.d6Bn0X/data --link-dir /tmp/panforge-fetch-dry-run.d6Bn0X/data-link --dry-run` -> exit=0 with planned downloads only (`/tmp/panforge-fetch-dry-run.d6Bn0X/dry-run.txt`); lockfile status remained modified.
+- Issues found: `scripts/fetch_test_data.sh:25` defines the full HPRC URL, but `scripts/update_data_lock.sh:149` can emit `local-or-env:HPRC_CHR20_GFA_URL` when that variable is not exported to its child process; the optional HG002/all-chromosome flags do not fetch all files advertised in the usage text; dry-run still creates directories and prints the repo link as done without creating it. The existing external `data` symlink still blocks repo-wide Blood loading.
+- Next action: Human decision on fixing the scripts or using a repo-local data directory; no M0 task was ticked.
 
 ### 2026-12-26, session 11
 - Done: Ticked M0 `Write compressed output that tabix accepts`. Added `pf_io.bgzf_write` with 32 KiB payload blocks, BGZF header/BSIZE metadata, and the standard BGZF EOF marker; added a `MemFs` test using a 70,000-byte synthetic payload and `bgzf_stats` round-trip (three data blocks plus EOF).
